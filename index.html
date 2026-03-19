@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dossier 47 — Verification</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&display=swap');
+
+  :root {
+    --red: #A32D2D;
+    --red-light: #FCEBEB;
+    --dark: #111110;
+    --mid: #3A3A38;
+    --muted: #888780;
+    --border: #2A2A28;
+    --gold: #FFFC00;
+    --green: #1D9E75;
+    --green-light: #E1F5EE;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--dark);
+    color: #D3D1C7;
+    font-family: 'Courier Prime', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 2rem 1rem 4rem;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 520px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .header-badge {
+    display: inline-block;
+    background: var(--red);
+    color: white;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    padding: 4px 12px;
+    margin-bottom: 12px;
+  }
+
+  .header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 8vw, 4rem);
+    color: white;
+    letter-spacing: 0.05em;
+    line-height: 1;
+  }
+
+  .header h1 span { color: var(--red); }
+
+  .header p {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  /* Envelope selector */
+  .env-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .env-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 1.5rem;
+  }
+
+  .env-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    padding: 8px 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    letter-spacing: 0.05em;
+  }
+
+  .env-btn:hover {
+    border-color: var(--red);
+    color: white;
+  }
+
+  .env-btn.active {
+    background: var(--red);
+    border-color: var(--red);
+    color: white;
+    font-weight: 700;
+  }
+
+  /* Input zone */
+  .input-zone {
+    background: #1A1A18;
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .env-title {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .env-hint {
+    font-size: 13px;
+    color: #C2C0B6;
+    margin-bottom: 1.25rem;
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  .answer-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .answer-input {
+    flex: 1;
+    background: var(--dark);
+    border: 1px solid var(--border);
+    color: var(--gold);
+    font-family: 'Courier Prime', monospace;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    padding: 12px 16px;
+    text-transform: uppercase;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .answer-input:focus { border-color: var(--red); }
+  .answer-input::placeholder { color: #444; font-weight: 400; letter-spacing: 0.05em; font-size: 0.9rem; }
+
+  .submit-btn {
+    background: var(--red);
+    border: none;
+    color: white;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.1em;
+    padding: 12px 20px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+
+  .submit-btn:hover { opacity: 0.85; }
+  .submit-btn:active { transform: scale(0.97); }
+
+  /* Result states */
+  .result {
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    font-size: 13px;
+    line-height: 1.6;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .result.show { display: block; }
+
+  .result.success {
+    background: var(--green-light);
+    border-left: 3px solid var(--green);
+    color: #085041;
+  }
+
+  .result.error {
+    background: var(--red-light);
+    border-left: 3px solid var(--red);
+    color: #711B13;
+  }
+
+  .result.hint {
+    background: #FAEEDA;
+    border-left: 3px solid #854F0B;
+    color: #412402;
+  }
+
+  .result-title {
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .result-title::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .result.success .result-title::before { background: var(--green); }
+  .result.error .result-title::before { background: var(--red); }
+  .result.hint .result-title::before { background: #854F0B; }
+
+  /* Attempt counter */
+  .attempts {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.05em;
+  }
+
+  .attempts span { color: var(--red); }
+
+  /* Progress */
+  .progress-section {
+    margin-top: 2rem;
+  }
+
+  .progress-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .progress-bar-track {
+    height: 3px;
+    background: var(--border);
+    margin-bottom: 6px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--red);
+    transition: width 0.5s ease;
+  }
+
+  .progress-text {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 3rem;
+    text-align: center;
+    font-size: 10px;
+    color: #444;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%,60% { transform: translateX(-6px); }
+    40%,80% { transform: translateX(6px); }
+  }
+
+  .shake { animation: shake 0.35s ease; }
+
+  /* Scanline effect on header */
+  .header::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 2px;
+    background: var(--red);
+    margin: 12px auto 0;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-badge">BRIGADE D'INVESTIGATION PRIVEE</div>
+    <h1>DOSSIER <span>47</span></h1>
+    <p>SYSTEME DE VERIFICATION DES ENVELOPPES</p>
+  </div>
+
+  <div class="env-label">Selectionnez l'enveloppe a deverrouiller</div>
+  <div class="env-grid" id="envGrid"></div>
+
+  <div class="input-zone">
+    <div class="env-title" id="envTitle">— Selectionnez une enveloppe —</div>
+    <div class="env-hint" id="envHint">Scannez le QR code depuis votre document imprime.</div>
+
+    <div class="attempts" id="attemptsDisplay" style="display:none">
+      Tentatives : <span id="attemptsCount">0</span> / 5
+    </div>
+
+    <div class="answer-row">
+      <input type="text" class="answer-input" id="answerInput"
+             placeholder="Votre reponse..."
+             maxlength="10" autocomplete="off" autocorrect="off"
+             spellcheck="false" disabled />
+      <button class="submit-btn" id="submitBtn" onclick="checkAnswer()" disabled>
+        VALIDER
+      </button>
+    </div>
+  </div>
+
+  <div class="result" id="resultSuccess">
+    <div class="result-title">Correct — Enveloppe deverrouillee</div>
+    <div id="successMsg"></div>
+  </div>
+
+  <div class="result" id="resultError">
+    <div class="result-title">Reponse incorrecte</div>
+    <div id="errorMsg"></div>
+  </div>
+
+  <div class="result hint" id="resultHint">
+    <div class="result-title">Indice supplementaire</div>
+    <div id="hintMsg"></div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-label">Progression de l'enquete</div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+    </div>
+    <div class="progress-text" id="progressText">0 / 15 enveloppes ouvertes</div>
+  </div>
+
+  <div class="footer">Dossier 47 — L'Affaire Veil — Confidentiel</div>
+</div>
+
+<script>
+const ENVELOPES = [
+  {
+    id: 2, label: "ENV. 2",
+    title: "Enveloppe 2 — Fiches suspects",
+    hint: "La reponse se trouve dans le rapport initial. Cherchez le numero de badge de l'agent de securite de nuit.",
+    answer: "RD02",
+    successMsg: "Exact. Le badge RD-02 appartient a Rene Dumas, agent de securite. Vous pouvez ouvrir l'enveloppe 2 — Fiches suspects.",
+    hints: [
+      "Relisez attentivement le rapport initial.",
+      "L'agent de securite qui a decouvert le corps avait un badge numerote.",
+      "Le numero de badge est mentionne dans le bloc 'Temoins identifies'."
+    ]
+  },
+  {
+    id: 3, label: "ENV. 3",
+    title: "Enveloppe 3 — Releves telephoniques",
+    hint: "La reponse combine l'arrondissement de Sofia Arenas et les 2 derniers chiffres de son telephone (fiche suspects).",
+    answer: "1101",
+    successMsg: "Correct. Sofia habite le 75011 et son telephone se termine par 01 — code 1101. Enveloppe 3 deverrouillee.",
+    hints: [
+      "Regardez la fiche suspect de Sofia Arenas.",
+      "Notez son arrondissement (75011) et la fin de son numero de telephone.",
+      "Code = dernier chiffre de l'arrondissement + 2 derniers chiffres du telephone."
+    ]
+  },
+  {
+    id: 4, label: "ENV. 4",
+    title: "Enveloppe 4 — Rapport legiste",
+    hint: "Reprenez les releves telephoniques. Notez les minutes de deux horaires suspects lies a Sofia Arenas.",
+    answer: "3452",
+    successMsg: "Exact. SMS suspect a 19h34 (minutes : 34) + retour non declare a 21h52 (minutes : 52). Code 3452. Enveloppe 4 deverrouillee.",
+    hints: [
+      "Dans les releves telephoniques, cherchez les deux evenements suspects impliquant Sofia.",
+      "Le premier : un SMS envoye. Le second : une rentree dans l'immeuble non declaree.",
+      "Concatenez les minutes des deux horaires dans l'ordre chronologique."
+    ]
+  },
+  {
+    id: 5, label: "ENV. 5",
+    title: "Enveloppe 5 — Documents bancaires",
+    hint: "Le rapport legiste contient deux valeurs numeriques cles et l'annee du deces.",
+    answer: "8624",
+    successMsg: "Correct. Dose letale triazolam (0,8 → 8) + taux d'alcool (0,6 → 6) + annee 2024 → code 8624. Enveloppe 5 deverrouillee.",
+    hints: [
+      "Cherchez dans le rapport legiste : la concentration letale de triazolam et le taux d'alcoolemie.",
+      "Prenez le chiffre significatif de chaque valeur decimale.",
+      "Ajoutez les 2 derniers chiffres de l'annee du deces."
+    ]
+  },
+  {
+    id: 6, label: "ENV. 6",
+    title: "Enveloppe 6 — Temoignages",
+    hint: "Les documents bancaires : comptez les virements suspects et notez les 3 premiers chiffres du total transfere.",
+    answer: "5225",
+    successMsg: "Exact. 5 virements de 45 000 EUR = 225 000 EUR au total → code 5225. Enveloppe 6 deverrouillee.",
+    hints: [
+      "Dans les documents bancaires, combien y a-t-il de virements de 45 000 EUR vers Laure Veil ?",
+      "Quel est le total cumule de ces virements ?",
+      "Code = nombre de virements + 3 premiers chiffres du total (sans les zeros)."
+    ]
+  },
+  {
+    id: "7a", label: "ENV. 7A",
+    title: "Enveloppe 7A — Facebook",
+    hint: "Dans les temoignages, le legiste a precise une fenetre horaire pour le deces. Notez l'heure de debut.",
+    answer: "2315",
+    successMsg: "Correct. Heure de debut de la fenetre de deces : 23h15 → code 2315. Enveloppe 7A deverrouillee.",
+    hints: [
+      "Relisez le temoignage de Rene Dumas et croisez avec le rapport legiste.",
+      "Le legiste a fixe une fenetre horaire pour le deces.",
+      "Le code est l'heure de debut de cette fenetre, sans les deux-points (ex: 23h15 → 2315)."
+    ]
+  },
+  {
+    id: "7b", label: "ENV. 7B",
+    title: "Enveloppe 7B — Instagram",
+    hint: "Sur Facebook, relevez les minutes exactes des posts de Laure Veil et de Paul Meier le 14 mars.",
+    answer: "3447",
+    successMsg: "Exact. Laure Veil poste a 20h34 (min: 34) et Paul Meier a 21h47 (min: 47) → code 3447. Enveloppe 7B deverrouillee.",
+    hints: [
+      "Sur la page Facebook, regardez les heures des posts du 14 mars.",
+      "Trouvez les minutes du post de Laure Veil et celles du post de Paul Meier.",
+      "Concatenez les deux valeurs de minutes dans l'ordre chronologique."
+    ]
+  },
+  {
+    id: "7c", label: "ENV. 7C",
+    title: "Enveloppe 7C — Twitter/Snapchat",
+    hint: "Sur Instagram, comparez l'heure du post de Nathan Korr et l'heure de son badge au parking. Calculez l'ecart en minutes.",
+    answer: "0097",
+    successMsg: "Exact. Nathan poste a 23h04, son badge est enregistre a 00h41 — ecart de 97 minutes → code 0097. Enveloppe 7C deverrouillee.",
+    hints: [
+      "Nathan Korr a poste sur Instagram a une certaine heure le 14 mars.",
+      "Son badge au parking de la tour Veil a ete enregistre peu apres.",
+      "Calculez l'ecart en minutes entre les deux evenements. Le code fait 4 chiffres."
+    ]
+  },
+  {
+    id: 8, label: "ENV. 8",
+    title: "Enveloppe 8 — Emails",
+    hint: "Sur Snapchat : notez l'heure du snap suspect. Notez la duree d'appel arrondie en minutes avec le numero prepaye.",
+    answer: "4708",
+    successMsg: "Exact. Snap a 21h47 (minutes: 47) + appel de 8 min → code 4708. Enveloppe 8 deverrouillee.",
+    hints: [
+      "Sur la page Snapchat, cherchez le snap envoye a un numero prepaye inconnu.",
+      "Notez les minutes de l'heure d'envoi.",
+      "Puis retrouvez dans les releves telephoniques la duree de l'appel avec ce meme numero prepaye et arrondissez."
+    ]
+  },
+  {
+    id: 9, label: "ENV. 9",
+    title: "Enveloppe 9 — Profils comportementaux",
+    hint: "Dans les emails interceptes, additionnez les heures (pas les minutes) des 3 emails. Le code est la somme sur 4 chiffres.",
+    answer: "0049",
+    successMsg: "Exact. Emails a 17h, 09h et 23h → 17+9+23 = 49 → code 0049. Enveloppes 9 a 15 deverrouillees.",
+    hints: [
+      "Relevez les heures exactes des 3 emails interceptes dans l'Enveloppe 8.",
+      "Additionnez uniquement les heures (pas les minutes).",
+      "Le resultat est un nombre a 2 chiffres — completez avec des zeros pour faire 4 chiffres."
+    ]
+  },
+  {
+    id: 10, label: "ENV. 10",
+    title: "Enveloppe 10 — Plan des lieux",
+    hint: "Meme code que l'Enveloppe 9. Ce code deverrouille toutes les enveloppes de 9 a 15.",
+    answer: "0049",
+    successMsg: "Correct. Code 0049 valide pour toutes les enveloppes de la serie 9-15. Continuez l'enquete.",
+    hints: ["Ce code est le meme que celui de l'Enveloppe 9.", "Retournez a l'Enveloppe 9 si vous ne l'avez pas encore."]
+  },
+  {
+    id: 11, label: "ENV. 11",
+    title: "Enveloppe 11 — Messagerie WhatsApp",
+    hint: "Meme code que l'Enveloppe 9.",
+    answer: "0049",
+    successMsg: "Correct. Enveloppe 11 deverrouillee.",
+    hints: ["Ce code est le meme que celui de l'Enveloppe 9."]
+  },
+  {
+    id: 12, label: "ENV. 12",
+    title: "Enveloppe 12 — Dossier medical",
+    hint: "Meme code que l'Enveloppe 9.",
+    answer: "0049",
+    successMsg: "Correct. Enveloppe 12 deverrouillee.",
+    hints: ["Ce code est le meme que celui de l'Enveloppe 9."]
+  },
+  {
+    id: 13, label: "ENV. 13",
+    title: "Enveloppe 13 — Journal badges et cameras",
+    hint: "Meme code que l'Enveloppe 9.",
+    answer: "0049",
+    successMsg: "Correct. Enveloppe 13 deverrouillee.",
+    hints: ["Ce code est le meme que celui de l'Enveloppe 9."]
+  },
+  {
+    id: 14, label: "ENV. 14",
+    title: "Enveloppe 14 — Carnet personnel",
+    hint: "Meme code que l'Enveloppe 9.",
+    answer: "0049",
+    successMsg: "Correct. Enveloppe 14 deverrouillee.",
+    hints: ["Ce code est le meme que celui de l'Enveloppe 9."]
+  },
+  {
+    id: 15, label: "ENV. 15",
+    title: "Enveloppe 15 — Profil de la victime",
+    hint: "Meme code que l'Enveloppe 9.",
+    answer: "0049",
+    successMsg: "Correct. Enveloppe 15 deverrouillee. Deliberez maintenant — qui est le coupable ?",
+    hints: ["Ce code est le meme que celui de l'Enveloppe 9."]
+  },
+];
+
+// State
+let currentEnv = null;
+let attempts = {};
+let unlocked = new Set(JSON.parse(localStorage.getItem('d47_unlocked') || '[]'));
+ENVELOPES.forEach(e => { if (!attempts[e.id]) attempts[e.id] = 0; });
+
+function saveProgress() {
+  localStorage.setItem('d47_unlocked', JSON.stringify([...unlocked]));
+}
+
+function buildGrid() {
+  const grid = document.getElementById('envGrid');
+  grid.innerHTML = '';
+  ENVELOPES.forEach(env => {
+    const btn = document.createElement('button');
+    btn.className = 'env-btn' + (unlocked.has(String(env.id)) ? ' active' : '');
+    btn.textContent = env.label;
+    btn.onclick = () => selectEnv(env.id);
+    grid.appendChild(btn);
+  });
+}
+
+function selectEnv(id) {
+  currentEnv = ENVELOPES.find(e => String(e.id) === String(id));
+  if (!currentEnv) return;
+
+  document.getElementById('envTitle').textContent = currentEnv.title;
+  document.getElementById('envHint').textContent = currentEnv.hint;
+
+  const input = document.getElementById('answerInput');
+  const btn = document.getElementById('submitBtn');
+  const attemptsDiv = document.getElementById('attemptsDisplay');
+
+  input.value = '';
+  input.disabled = unlocked.has(String(id));
+  btn.disabled = unlocked.has(String(id));
+
+  hideResults();
+
+  const att = attempts[id] || 0;
+  attemptsDiv.style.display = att > 0 ? 'block' : 'none';
+  document.getElementById('attemptsCount').textContent = att;
+
+  if (unlocked.has(String(id))) {
+    showResult('success', 'Deja deverrouillee', currentEnv.successMsg);
+  }
+
+  // Highlight active button
+  document.querySelectorAll('.env-btn').forEach((b, i) => {
+    b.classList.toggle('active', String(ENVELOPES[i].id) === String(id) || unlocked.has(String(ENVELOPES[i].id)));
+  });
+  buildGrid();
+  if (!unlocked.has(String(id))) {
+    const btns = document.querySelectorAll('.env-btn');
+    btns[ENVELOPES.findIndex(e => String(e.id) === String(id))].classList.add('active');
+  }
+}
+
+function checkAnswer() {
+  if (!currentEnv) return;
+  const input = document.getElementById('answerInput');
+  const val = input.value.trim().toUpperCase().replace(/\s/g,'');
+  if (!val) return;
+
+  attempts[currentEnv.id] = (attempts[currentEnv.id] || 0) + 1;
+  const att = attempts[currentEnv.id];
+  document.getElementById('attemptsDisplay').style.display = 'block';
+  document.getElementById('attemptsCount').textContent = att;
+
+  hideResults();
+
+  if (val === currentEnv.answer) {
+    unlocked.add(String(currentEnv.id));
+    saveProgress();
+    document.getElementById('answerInput').disabled = true;
+    document.getElementById('submitBtn').disabled = true;
+    showResult('success', 'Correct — Enveloppe deverrouillee', currentEnv.successMsg);
+    buildGrid();
+    updateProgress();
+  } else {
+    // Shake input
+    input.classList.remove('shake');
+    void input.offsetWidth;
+    input.classList.add('shake');
+
+    if (att >= 3 && currentEnv.hints && currentEnv.hints.length > 0) {
+      const hintIdx = Math.min(att - 3, currentEnv.hints.length - 1);
+      showResult('error', 'Reponse incorrecte', 'Ce n\'est pas la bonne reponse. Relisez attentivement les documents.');
+      setTimeout(() => {
+        showResult('hint', 'Indice', currentEnv.hints[hintIdx]);
+      }, 400);
+    } else {
+      const remaining = 3 - att;
+      const msg = remaining > 0
+        ? `Ce n'est pas la bonne reponse. Encore ${remaining} tentative${remaining > 1 ? 's' : ''} avant un indice.`
+        : 'Ce n\'est pas la bonne reponse. Relisez attentivement les documents.';
+      showResult('error', 'Reponse incorrecte', msg);
+    }
+  }
+}
+
+function showResult(type, title, msg) {
+  ['resultSuccess','resultError','resultHint'].forEach(id => {
+    document.getElementById(id).classList.remove('show');
+  });
+  const map = { success: 'resultSuccess', error: 'resultError', hint: 'resultHint' };
+  const el = document.getElementById(map[type]);
+  el.querySelector('.result-title').textContent = title;
+  const msgEl = el.querySelector('[id$="Msg"]');
+  if (msgEl) msgEl.textContent = msg;
+  el.classList.add('show');
+}
+
+function hideResults() {
+  document.getElementById('resultSuccess').classList.remove('show');
+  document.getElementById('resultError').classList.remove('show');
+  document.getElementById('resultHint').classList.remove('show');
+}
+
+function updateProgress() {
+  const pct = Math.round((unlocked.size / ENVELOPES.length) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${unlocked.size} / ${ENVELOPES.length} enveloppes ouvertes`;
+}
+
+// Enter key support
+document.getElementById('answerInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') checkAnswer();
+});
+
+// Check for URL param ?env=X to auto-select
+const urlParams = new URLSearchParams(window.location.search);
+const envParam = urlParams.get('env');
+
+buildGrid();
+updateProgress();
+
+if (envParam) {
+  setTimeout(() => selectEnv(envParam), 100);
+}
+</script>
+</body>
+</html>
